@@ -1,0 +1,350 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Klavier-Weg</title>
+<meta name="claude:search" content="Ein Lernspiel für Klavier-Anfänger mit einer Roadmap wie bei Duolingo: Kapitel für Kapitel lernt man Tasten finden, Noten im Violin- und Bassschlüssel benennen und spielen. Jede Lektion ist kurz, am Ende jedes Kapitels gibt es einen Test. Gespielt wird über das Mikrofon oder eine Tastatur auf dem Bildschirm.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game, friendly and calm, one step at a time
+   IDEA a path of lessons like Duolingo, each lesson a practice sheet on the piano's music desk
+   PICTURE the winding lesson path; inside a lesson the staff with the note and the keyboard below
+   COLOUR white / lacquer black ground, ink, one colour per chapter, green right, vermilion wrong
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk, Noto Music for clefs
+   LAYOUT laptop: sticky overview left, path right; phone: overview on top, path below. Lesson: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#121216,#f2f1ec);--mute:light-dark(#62626c,#a0a0aa);--line:light-dark(#dcdce2,#2d2d35);--paper:light-dark(#f6f6f8,#18181d);--ok:light-dark(#0f8a55,#3ccf8a);--bad:light-dark(#d23c1b,#ff7c5c);--hi:light-dark(#2438d6,#8592ff);--hiSoft:light-dark(#e2e6ff,#262c5e);--lock:light-dark(#e4e4e9,#2a2a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+#map .wrap{display:grid;gap:32px}
+@media(min-width:900px){#map .wrap{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.side{position:sticky;top:24px}}
+.side h1{font-size:clamp(34px,5vw,48px)}
+.side p{color:var(--mute);margin:10px 0 0}
+.bar{height:12px;border-radius:99px;background:var(--lock);overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.count{font-size:14px;color:var(--mute);margin-top:6px}
+.next{margin-top:22px;padding:18px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.next small{display:block;color:var(--mute);font-size:14px}
+.next b{display:block;font-size:20px;margin:2px 0 14px}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;background:var(--c,var(--hi));color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--c,var(--hi)) 65%,#000);min-height:48px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c,var(--hi)) 65%,#000)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:1px solid var(--line)}
+.tips{font-size:14px;color:var(--mute);margin-top:18px}
+.reset{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;margin-top:6px}
+.ch{border-radius:20px;padding:18px 20px;background:var(--c);color:#fff;display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap}
+.ch h2{font-size:24px}.ch p{margin:4px 0 0;opacity:.9;font-size:15px}.ch span{font-weight:800;white-space:nowrap}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0 40px}
+.node{position:relative;width:78px;height:78px;border-radius:50%;border:0;background:var(--c);color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000);transform:translateX(var(--o))}
+.node.test{border-radius:24px;width:92px}
+.node.lock{background:var(--lock);color:var(--mute);box-shadow:0 6px 0 var(--line);cursor:default}
+.node.cur{outline:5px solid color-mix(in srgb,var(--c) 35%,transparent);outline-offset:5px}
+.node.cur::after{content:"Start";position:absolute;left:50%;top:-38px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.node .st{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:14px;color:#e8a400;letter-spacing:1px;white-space:nowrap}
+.node .nm{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);color:var(--ink);font-weight:600;font-size:14px;width:150px;text-align:left;line-height:1.25}
+.node.lock .nm{color:var(--mute)}
+/* lesson */
+#les{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:22px;line-height:1}
+.prog{flex:1;height:14px;border-radius:99px;background:var(--lock);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);transition:width .3s}
+.mic{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:0 12px;height:44px;font-weight:600;font-size:14px;white-space:nowrap}
+.mic .dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.mic.on .dot{background:var(--ok);box-shadow:0 0 0 calc(var(--lv,0)*10px) color-mix(in srgb,var(--ok) 30%,transparent)}
+.micmsg{font-size:14px;color:var(--mute);margin:8px 0 0}
+.ask{font-size:clamp(24px,3.4vw,32px);margin:22px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:10px;color:var(--ink)}
+.card svg{display:block;width:100%;height:auto;max-height:46vh}
+.big{font-size:clamp(72px,12vw,120px);font-weight:800;text-align:center;padding:18px 0;line-height:1}
+.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin-top:18px}
+.letters button{height:64px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:24px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.letters button.okk{border-color:var(--ok);color:var(--ok)}
+.kb{position:relative;display:flex;height:clamp(120px,22vh,180px);margin-top:18px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.w{flex:1;border:1px solid #9a9aa2;border-top:0;border-radius:0 0 8px 8px;background:#fdfdfb;color:#222;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 6px;font-size:12px;font-weight:600}
+.b{position:absolute;top:0;height:60%;width:calc(100%/var(--n)*.6);left:calc(100%/var(--n)*var(--x) - 100%/var(--n)*.3);background:#17171b;border-radius:0 0 6px 6px;border:0;z-index:2;color:#fff;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.w.zone{background:#e6eaff}
+.w.tg,.b.tg{background:var(--hi);color:#fff}
+.w.hitok,.b.hitok{background:var(--ok);color:#fff}
+.w.hitbad,.b.hitbad{background:var(--bad);color:#fff}
+.f{width:24px;height:24px;border-radius:50%;background:#2438d6;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;margin-bottom:6px}
+.fb{margin-top:auto;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.msg{border-radius:16px;padding:14px 18px;font-weight:600;min-height:56px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.msg.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}
+.intro p{font-size:18px;max-width:62ch;margin:14px 0}
+.fing{font-size:15px;color:var(--mute)}
+.res{text-align:center;padding-top:8vh}
+.res .stars{font-size:64px;color:#e8a400;letter-spacing:6px}
+.res .stars s{color:var(--lock);text-decoration:none}
+.res p{color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.clef{font-family:"Noto Music",serif;fill:currentColor}
+.acc{font-size:26px;fill:currentColor;font-family:"Noto Music",serif}
+.lab{font-size:15px;font-weight:800;fill:currentColor;text-anchor:middle}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<section id="map"><div class="wrap">
+  <div class="side">
+    <h1>Klavier-Weg</h1>
+    <p>Schritt für Schritt: erst die Tasten, dann Noten lesen, dann beide Hände. Kurze Lektionen, am Kapitelende ein Test.</p>
+    <div class="bar"><i id="allbar"></i></div>
+    <div class="count" id="allcount"></div>
+    <div class="next" id="nextbox"></div>
+    <p class="tips">Spielen geht übers Mikrofon (in der Lektion auf „Mikro an“ tippen) oder direkt auf der Tastatur am Bildschirm.</p>
+    <button class="reset" id="reset">Fortschritt zurücksetzen</button>
+  </div>
+  <div id="path"></div>
+</div></section>
+
+<section id="les" hidden><div class="wrap" style="width:100%;display:flex;flex-direction:column;flex:1">
+  <div class="top">
+    <button class="x" id="close" aria-label="Lektion beenden">×</button>
+    <div class="prog"><i id="pbar"></i></div>
+    <button class="mic" id="micBtn"><span class="dot"></span><span id="micTxt">Mikro an</span></button>
+  </div>
+  <p class="micmsg" id="micMsg" hidden></p>
+  <div id="stage"></div>
+  <div class="fb" id="fb"></div>
+</div></section>
+
+<script>
+{
+const COLORS=['#2438d6','#0f8a55','#7a3fd1','#d23c1b','#0a8a96','#c2187a','#b06f00'];
+const PC={C:0,Cis:1,Des:1,D:2,Dis:3,Es:3,E:4,F:5,Fis:6,Ges:6,G:7,Gis:8,As:8,A:9,Ais:10,B:10,H:11};
+const LET={C:0,D:1,E:2,F:3,G:4,A:5,H:6};
+const PCN=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+const P=s=>{const m=s.match(/^([A-H][a-z]*)(\d)?$/),nm=m[1],o=m[2]!=null?+m[2]:null;let letter=nm[0],acc=0;
+  if(nm==='B'){letter='H';acc=-1}else if(nm.length>1)acc=nm.endsWith('is')?1:-1;
+  return{name:nm,oct:o,pc:PC[nm],midi:o==null?null:(o+1)*12+PC[nm],d:o==null?null:o*7+LET[letter],acc,label:o==null?nm:nm+o}};
+const ps=s=>s.split(' ').map(P);
+const RH={C4:1,D4:2,E4:3,F4:4,G4:5},LH={C3:5,D3:4,E3:3,F3:2,G3:1},SC={C4:1,D4:2,E4:3,F4:1,G4:2,A4:3,H4:4,C5:5};
+const CH=[
+ {t:'Die Tastatur',d:'Wo liegt welche Taste?',L:[
+  {n:'Das C finden',k:'find',p:'C',kb:'C3 H4',i:'Die schwarzen Tasten kommen in Gruppen: zwei, dann drei. Das C ist immer die weiße Taste direkt links von der Zweiergruppe. Spiel irgendein C.'},
+  {n:'C, D, E',k:'find',p:'C D E',kb:'C3 H4',i:'D liegt genau zwischen den zwei schwarzen Tasten, E direkt rechts davon.'},
+  {n:'F, G, A, H',k:'find',p:'F G A H',kb:'C3 H4',i:'F ist die weiße Taste links von der Dreiergruppe. Danach kommen G, A und H. Im Deutschen heißt die Taste vor dem C „H“, nicht B.'},
+  {n:'Alle sieben',k:'find',p:'C D E F G A H',kb:'C3 H4',i:'Jetzt alle sieben gemischt. Orientier dich immer zuerst an den schwarzen Gruppen.'},
+  {n:'Das mittlere C',k:'find',p:'C3 C4 C5',kb:'C3 H5',i:'Das mittlere C heißt C4 und liegt ungefähr in der Mitte des Klaviers. C3 ist eine Oktave (acht weiße Tasten) tiefer, C5 eine höher.'},
+  {n:'Test',k:'find',p:'C D E F G A H C4',kb:'C3 H5',T:1,i:'Alles aus Kapitel 1. Du brauchst 80 % beim ersten Versuch.'}]},
+ {t:'Rechte Hand',d:'Violinschlüssel, C bis G',cl:'t',L:[
+  {n:'C, D, E lesen',k:'name',p:'C4 D4 E4',i:'Die fünf Linien sind das Notensystem. Je höher die Note steht, desto höher der Ton. C4 sitzt auf einer kleinen Hilfslinie unter dem System, D hängt direkt darunter, E liegt auf der untersten Linie.'},
+  {n:'C, D, E spielen',k:'play',p:'C4 D4 E4',f:RH,i:'Rechter Daumen (1) auf C4, Zeigefinger (2) auf D, Mittelfinger (3) auf E. Die Hand bleibt liegen, jeder Finger hat seine Taste.'},
+  {n:'F und G lesen',k:'name',p:'C4 D4 E4 F4 G4',i:'F liegt im ersten Zwischenraum, G auf der zweiten Linie. Linie, Zwischenraum, Linie: jeder Schritt ist ein Ton weiter.'},
+  {n:'C bis G spielen',k:'play',p:'C4 D4 E4 F4 G4',f:RH,i:'Fünf Finger, fünf Töne: Daumen auf C, kleiner Finger auf G. Schau auf die Note, nicht auf die Hand.'},
+  {n:'Test',k:'mix',p:'C4 D4 E4 F4 G4',f:RH,T:1,i:'Lesen und spielen gemischt. 80 % zum Bestehen.'}]},
+ {t:'Linke Hand',d:'Bassschlüssel, C bis G',cl:'b',L:[
+  {n:'Der Bassschlüssel',k:'name',p:'C3 D3 E3',i:'Der Bassschlüssel ist für tiefe Töne und die linke Hand. Seine zwei Punkte umschließen die F-Linie. C3 liegt im zweiten Zwischenraum von unten, D3 auf der Mittellinie, E3 darüber.'},
+  {n:'C, D, E links',k:'play',p:'C3 D3 E3',f:LH,i:'Linke Hand: kleiner Finger (5) auf C3, dann 4 auf D und 3 auf E. Links zählen die Finger andersherum.'},
+  {n:'F und G im Bass',k:'name',p:'C3 D3 E3 F3 G3',i:'F3 liegt auf der vierten Linie, genau zwischen den zwei Punkten. G3 sitzt im obersten Zwischenraum.'},
+  {n:'C bis G links',k:'play',p:'C3 D3 E3 F3 G3',f:LH,i:'Kleiner Finger auf C3, Daumen auf G3. Die Hand bleibt ruhig liegen.'},
+  {n:'Test',k:'mix',p:'C3 D3 E3 F3 G3',f:LH,T:1,i:'Bassschlüssel lesen und spielen. 80 % zum Bestehen.'}]},
+ {t:'Beide Hände',d:'Oben rechts, unten links',cl:'tb',L:[
+  {n:'Welches System?',k:'name',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',i:'Oben steht der Violinschlüssel für die rechte Hand, unten der Bassschlüssel für die linke. Schau immer zuerst, in welchem System die Note steht.'},
+  {n:'Beide spielen',k:'play',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',f:{...LH,...RH},i:'Beide Hände in C-Position: links ab C3, rechts ab dem mittleren C.'},
+  {n:'Schneller lesen',k:'play',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',f:{...LH,...RH},c:14,i:'Gleiche Noten, aber jetzt zählt auch das Tempo. Versuch, schon die nächste Note anzuschauen, während du spielst.'},
+  {n:'Test',k:'mix',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',f:{...LH,...RH},T:1,i:'Beide Systeme gemischt. 80 % zum Bestehen.'}]},
+ {t:'Eine Oktave',d:'Rechts bis zum hohen C',cl:'t',L:[
+  {n:'A, H, C lesen',k:'name',p:'E4 G4 A4 H4 C5',i:'A4 liegt im zweiten Zwischenraum, H4 auf der Mittellinie, C5 im dritten Zwischenraum.'},
+  {n:'Daumenuntersatz',k:'play',p:'C4 D4 E4 F4 G4 A4 H4 C5',f:SC,i:'Für eine ganze Oktave: 1-2-3 auf C, D, E. Dann den Daumen unter der Hand durch auf F setzen und weiter 1-2-3-4-5 bis zum hohen C.'},
+  {n:'Die ganze Oktave',k:'mix',p:'C4 D4 E4 F4 G4 A4 H4 C5',f:SC,i:'Alle acht Töne gemischt, lesen und spielen.'},
+  {n:'Test',k:'mix',p:'C4 D4 E4 F4 G4 A4 H4 C5',f:SC,T:1,i:'Die Oktave rechts. 80 % zum Bestehen.'}]},
+ {t:'Hilfslinien',d:'Über und unter dem System',cl:'tb',L:[
+  {n:'Hoch oben',k:'name',p:'D5 E5 F5 G5 A5',cl:'t',i:'Nach oben weiterzählen: D5 auf der vierten Linie, E5 im obersten Zwischenraum, F5 auf der obersten Linie, G5 darüber, A5 auf der ersten Hilfslinie.'},
+  {n:'Tief unten',k:'name',p:'E2 F2 G2 A2 H2',cl:'b',i:'Im Bass ist G2 die unterste Linie. F2 hängt darunter, E2 sitzt auf der ersten Hilfslinie.'},
+  {n:'Hilfslinien spielen',k:'play',p:'E2 F2 G2 A2 H2 D5 E5 F5 G5 A5',i:'Jetzt spielen. Tipp: zähl vom nächsten Ton aus, den du sicher kennst.'},
+  {n:'Test',k:'mix',p:'E2 G2 H2 C3 E3 G3 C4 E4 G4 H4 D5 F5 A5',T:1,i:'Der ganze Bereich. 80 % zum Bestehen.'}]},
+ {t:'Kreuz und B',d:'Die schwarzen Tasten lesen',cl:'tb',L:[
+  {n:'Das Kreuz ♯',k:'play',p:'C4 Cis4 F4 Fis4 G4 Gis4',cl:'t',i:'Ein Kreuz macht den Ton einen Halbton höher, also die nächste Taste rechts. Aus C wird Cis, aus F wird Fis, aus G wird Gis.'},
+  {n:'Das B ♭',k:'play',p:'E4 Es4 A4 As4 H4 B4',cl:'t',i:'Ein B macht den Ton einen Halbton tiefer, also die nächste Taste links. Aus E wird Es, aus A wird As, und aus H wird B.'},
+  {n:'Beide Hände',k:'play',p:'C3 Fis3 G3 B3 C4 Cis4 Es4 Fis4 G4 B4',i:'Vorzeichen in beiden Systemen. Erst die Note finden, dann einen Schritt nach rechts (♯) oder links (♭).'},
+  {n:'Abschlusstest',k:'play',p:'E2 G2 C3 Fis3 B3 C4 Cis4 E4 Fis4 G4 B4 C5 F5 A5',T:1,i:'Alles, was du gelernt hast. Viel Erfolg!'}]}
+];
+const NODES=[];CH.forEach((c,ci)=>c.L.forEach((l,li)=>NODES.push(Object.assign(l,{ci,li,id:ci+'-'+li,col:COLORS[ci],cl:l.cl||c.cl}))));
+
+let save={done:{},w:{}};
+try{const s=JSON.parse(localStorage.getItem('klavierweg1'));if(s&&s.done)save=s}catch(e){}
+const store=()=>{try{localStorage.setItem('klavierweg1',JSON.stringify(save))}catch(e){}};
+const $=id=>document.getElementById(id);
+const unlocked=i=>i===0||save.done[NODES[i-1].id]!=null;
+const curIdx=()=>{const i=NODES.findIndex(n=>save.done[n.id]==null);return i<0?NODES.length-1:i};
+
+/* ---------- map ---------- */
+const OFF=[0,56,84,56,0,-56,-84,-56];
+function renderMap(){
+  $('map').hidden=false;$('les').hidden=true;
+  const doneN=NODES.filter(n=>save.done[n.id]!=null).length,cur=curIdx();
+  $('allbar').style.width=(doneN/NODES.length*100)+'%';
+  $('allcount').textContent=doneN+' von '+NODES.length+' Lektionen geschafft';
+  const nx=NODES[cur];
+  $('nextbox').innerHTML=`<small>Kapitel ${nx.ci+1} · ${CH[nx.ci].t}</small><b>${nx.n}</b><button class="btn" style="--c:${nx.col}" data-go="${cur}">${doneN?'Weiter lernen':'Los geht’s'}</button>`;
+  let k=0;
+  $('path').innerHTML=CH.map((c,ci)=>{
+    const ns=NODES.filter(n=>n.ci===ci),dn=ns.filter(n=>save.done[n.id]!=null).length;
+    return `<div class="ch" style="--c:${COLORS[ci]}"><div><h2>Kapitel ${ci+1}: ${c.t}</h2><p>${c.d}</p></div><span>${dn}/${ns.length}</span></div><div class="path">`+
+      ns.map(n=>{const i=NODES.indexOf(n),st=save.done[n.id],lk=!unlocked(i);const o=OFF[k++%8];
+        return `<button class="node${n.T?' test':''}${lk?' lock':''}${i===cur?' cur':''}" style="--c:${n.col};--o:${o}px" data-go="${i}" ${lk?'aria-disabled="true"':''}>${n.T?'Test':(n.li+1)}${st!=null?`<span class="st">${'★'.repeat(st)}</span>`:''}<span class="nm">${n.T&&n.n==='Test'?'Kapiteltest':n.n}</span></button>`}).join('')+'</div>'}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;if(unlocked(i))openLesson(i)});
+let resetArm=0;
+$('reset').onclick=()=>{if(Date.now()-resetArm<4000){save={done:{},w:{}};store();renderMap();$('reset').textContent='Fortschritt zurücksetzen'}else{resetArm=Date.now();$('reset').textContent='Nochmal tippen zum Bestätigen'}};
+
+/* ---------- lesson ---------- */
+let S=null;
+function clefOf(n,L){return L.cl==='t'||L.cl==='b'?L.cl:(n.midi>=60?'t':'b')}
+function pick(L,prev){
+  const pool=ps(L.p),key=L.id;save.w[key]=save.w[key]||{};const W=save.w[key];
+  let c=pool.filter(n=>!prev||n.label!==prev.label);if(!c.length)c=pool;let tot=0;c.forEach(n=>tot+=W[n.label]||1);
+  let r=Math.random()*tot;for(const n of c){r-=W[n.label]||1;if(r<=0)return n}return c[c.length-1]}
+function openLesson(i){
+  const L=NODES[i];const cnt=L.c||(L.T?15:(L.k==='find'&&L.p.length<3?6:10));
+  const items=[];let prev=null;for(let j=0;j<cnt;j++){const n=pick(L,prev);prev=n;
+    const kind=L.k==='mix'?(Math.random()<.5?'name':'play'):L.k;items.push({n,kind,missed:false})}
+  S={i,L,items,pos:-1,right:0,times:[],lock:false,ghost:null};
+  $('map').hidden=true;$('les').hidden=false;document.documentElement.scrollTop=0;
+  $('les').style.setProperty('--c',L.col);showIntro();
+}
+$('close').onclick=()=>{S=null;renderMap()};
+function kbRange(L){
+  if(L.kb){const[a,b]=L.kb.split(' ').map(s=>P(s).midi);return[a,b]}
+  const m=ps(L.p).map(n=>n.midi);let lo=Math.min(...m),hi=Math.max(...m);lo-=lo%12;hi=hi+(11-hi%12);if(hi-lo<23)hi=lo+23;return[lo,hi]}
+const isBlack=m=>[1,3,6,8,10].includes(m%12);
+function keyboard(L,o){
+  const[lo,hi]=kbRange(L);const wh=[];for(let m=lo;m<=hi;m++)if(!isBlack(m))wh.push(m);
+  const f=o.fingers||{};const lab=m=>PCN[m%12]+(Math.floor(m/12)-1);
+  let h=wh.map(m=>{const nm=lab(m),fn=f[nm];
+    const txt=o.names&&o.names.has(m)?PCN[m%12]:(o.cLabels&&m%12===0?nm:'');
+    return `<button class="w${fn?' zone':''}" data-m="${m}">${fn?`<span class="f">${fn}</span>`:''}<span>${txt}</span></button>`}).join('');
+  for(let m=lo;m<=hi;m++)if(isBlack(m)){const x=wh.indexOf(m+1);if(x<1)continue;
+    const fn=f[lab(m)];h+=`<button class="b" style="--x:${x}" data-m="${m}">${o.names&&o.names.has(m)?PCN[m%12]:(fn||'')}</button>`}
+  return `<div class="kb" id="kb" style="--n:${wh.length}">${h}</div>`}
+
+/* staff */
+function staff(L,notes,o={}){
+  const both=L.cl==='tb',H=both?300:190,yb={t:both?118:124,b:both?238:124},bot={t:30,b:18};
+  const cls=both?['t','b']:[L.cl];let s=`<svg viewBox="0 0 640 ${H}" role="img" aria-label="Notensystem">`;
+  if(both)s+=`<line x1="14" x2="14" y1="${yb.t-56}" y2="${yb.b}" stroke="currentColor" stroke-width="2"/>`;
+  for(const c of cls){for(let i=0;i<5;i++){const y=yb[c]-i*14;s+=`<line x1="14" x2="630" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="1.4" opacity=".8"/>`}
+    s+=c==='t'?`<text class="clef" x="22" y="${yb.t-2}" font-size="72">𝄞</text>`:`<text class="clef" x="24" y="${yb.b-15}" font-size="50">𝄢</text>`}
+  const Y=(n,c)=>yb[c]-(n.d-bot[c])*7;
+  const one=(n,x,color,op,label)=>{const c=clefOf(n,L),y=Y(n,c);let g=`<g style="color:${color}" opacity="${op}">`;
+    for(let k=bot[c]-2;k>=n.d;k-=2)g+=`<line x1="${x-19}" x2="${x+19}" y1="${yb[c]-(k-bot[c])*7}" y2="${yb[c]-(k-bot[c])*7}" stroke="currentColor" stroke-width="1.6"/>`;
+    for(let k=bot[c]+10;k<=n.d;k+=2)g+=`<line x1="${x-19}" x2="${x+19}" y1="${yb[c]-(k-bot[c])*7}" y2="${yb[c]-(k-bot[c])*7}" stroke="currentColor" stroke-width="1.6"/>`;
+    if(n.acc)g+=`<text class="acc" x="${x-34}" y="${y+9}">${n.acc>0?'♯':'♭'}</text>`;
+    g+=`<ellipse cx="${x}" cy="${y}" rx="11" ry="7.6" fill="currentColor" transform="rotate(-20 ${x} ${y})"/><ellipse cx="${x}" cy="${y}" rx="5.6" ry="4" fill="var(--paper)" transform="rotate(50 ${x} ${y})"/>`;
+    if(label)g+=`<text class="lab" x="${x}" y="${c==='t'?(both?160:H-12):H-12}">${label}</text>`;
+    return g+'</g>'};
+  if(o.cursor!=null)s+=`<rect x="${o.cursor-30}" y="8" width="60" height="${H-16}" rx="12" fill="var(--hiSoft)"/>`;
+  notes.forEach(q=>s+=one(q.n,q.x,q.color||'currentColor',q.op??1,q.label));
+  return s+'</svg>'}
+
+function showIntro(){
+  const L=S.L,pool=ps(L.p);$('pbar').style.width='0%';
+  let pic='';
+  if(L.k==='find'){const names=new Set();const[lo,hi]=kbRange(L);
+    for(let m=lo;m<=hi;m++)if(pool.some(n=>n.oct==null?n.pc===m%12:n.midi===m))names.add(m);
+    pic=keyboard(L,{names})}
+  else{const xs=pool.length,step=Math.min(70,500/xs);
+    pic=`<div class="card">${staff(L,pool.map((n,j)=>({n,x:120+step*j+step/2,label:n.name})))}</div>`;
+    if(L.k!=='name'&&L.f){const names=new Set(pool.map(n=>n.midi));pic+=keyboard(L,{fingers:L.f,names});pic+=`<p class="fing">Die blauen Zahlen sind deine Finger: 1 = Daumen, 5 = kleiner Finger.</p>`}}
+  $('stage').innerHTML=`<div class="intro"><h2 class="ask">${L.T?'Kapiteltest':'Lektion '+(L.li+1)}: ${L.n}</h2><p>${L.i}</p>${pic}</div>`;
+  $('fb').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="btn" id="go">${L.T?'Test starten':'Los'}</button></div>`;
+  $('go').onclick=nextItem;bindKeys(true);
+}
+function nextItem(){
+  S.pos++;S.lock=false;S.ghost=null;
+  if(S.pos>=S.items.length)return showResult();
+  $('pbar').style.width=(S.pos/S.items.length*100)+'%';S.t0=performance.now();drawItem();$('fb').innerHTML='';
+}
+function drawItem(hint){
+  const L=S.L,it=S.items[S.pos],n=it.n;let h='';
+  if(it.kind==='find'){
+    h=`<h2 class="ask">Finde ${n.oct==null?'ein':'das'} ${n.label}</h2><p class="sub">${window.micOn?'Spiel es am Klavier oder tippe die Taste.':'Tippe die Taste oder schalte das Mikro an.'}</p><div class="card big">${n.label}</div>`+keyboard(L,{})}
+  else if(it.kind==='name'){
+    const lets=[...new Set(ps(L.p).map(q=>q.name))].sort((a,b)=>PC[a]-PC[b]);
+    const notes=[{n,x:320,color:it.done?'var(--ok)':'currentColor',label:it.done?n.name:''}];
+    h=`<h2 class="ask">Welche Note ist das?</h2><p class="sub">Tippe den Namen.</p><div class="card">${staff(L,notes)}</div><div class="letters">${lets.map(l=>`<button data-l="${l}" class="${hint&&l===n.name?'okk':''}">${l}</button>`).join('')}</div>`}
+  else{
+    const up=S.items.slice(S.pos,S.pos+3).filter(q=>q.kind==='play');
+    const notes=up.map((q,j)=>({n:q.n,x:200+j*150,op:j?0.3:1,color:j===0&&it.done?'var(--ok)':'currentColor'}));
+    if(S.ghost)notes.push({n:S.ghost,x:262,color:'var(--bad)',op:.85,label:S.ghost.name});
+    h=`<h2 class="ask">Spiel diese Note</h2><p class="sub">${window.micOn?'Spiel am Klavier oder tippe die Taste.':'Tippe die Taste oder schalte das Mikro an.'} Die blassen Noten kommen als Nächstes.</p><div class="card">${staff(L,notes,{cursor:200})}</div>`+keyboard(L,{fingers:L.f,cLabels:true})}
+  $('stage').innerHTML=h;
+  if(hint&&it.kind!=='name'){const k=document.querySelector(`#kb [data-m="${n.midi??''}"]`);
+    if(k)k.classList.add('tg');else if(n.oct==null)document.querySelectorAll('#kb [data-m]').forEach(b=>{if(+b.dataset.m%12===n.pc)b.classList.add('tg')})}
+  $('stage').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>answerName(b.dataset.l));
+  bindKeys(false);
+}
+function bindKeys(introOnly){
+  document.querySelectorAll('#kb [data-m]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();const m=+b.dataset.m;tone(m);if(!introOnly)answerMidi(m,b)})}
+function feedback(ok,txt){
+  $('fb').innerHTML=`<div class="msg ${ok?'ok':'bad'}"><span>${txt}</span></div>`}
+function correct(){
+  const it=S.items[S.pos];if(!it.missed)S.right++;S.times.push(performance.now()-S.t0);
+  const W=save.w[S.L.id];W[it.n.label]=Math.max(.5,(W[it.n.label]||1)*(it.missed?1:.8));
+  it.done=true;S.lock=true;S.ghost=null;drawItem();
+  feedback(true,['Richtig!','Super!','Genau!','Sehr gut!'][S.pos%4]+` Das ist ${it.n.oct==null?'ein ':''}${it.n.label}.`);
+  setTimeout(nextItem,750)}
+function wrong(txt){
+  const it=S.items[S.pos];if(!it.missed){it.missed=true;const W=save.w[S.L.id];W[it.n.label]=(W[it.n.label]||1)+2}
+  drawItem(true);feedback(false,txt)}
+function answerName(l){if(!S||S.lock||S.pos<0)return;const n=S.items[S.pos].n;
+  if(l===n.name)correct();else wrong(`Das ist kein ${l}. Es ist ein ${n.name}: tippe ${n.name}.`)}
+function answerMidi(m,btn){
+  if(!S||S.lock||S.pos<0||S.pos>=S.items.length)return;const it=S.items[S.pos];if(it.kind==='name')return;
+  const n=it.n,ok=n.oct==null?m%12===n.pc:m===n.midi;
+  if(btn){btn.classList.add(ok?'hitok':'hitbad');setTimeout(()=>btn.classList.remove('hitok','hitbad'),300)}
+  if(ok)return correct();
+  const pl=PCN[m%12]+(Math.floor(m/12)-1);
+  if(it.kind==='play'){const pc=m%12,oct=Math.floor(m/12)-1,nat=!isBlack(m);S.ghost=P(nat?PCN[pc]+oct:PCN[pc-1]+'is'+oct)}
+  const same=n.oct!=null&&m%12===n.pc;
+  wrong(same?`Richtiger Ton, falsche Oktave (${pl}). Gesucht: ${n.label} – die blaue Taste.`:`Das war ${pl}. Gesucht: ${n.label} – die blaue Taste.`)}
+function showResult(){
+  const L=S.L,N=S.items.length,acc=S.right/N,avg=S.times.reduce((a,b)=>a+b,0)/N/1000;
+  const pass=acc>=(L.T?.8:.7);let st=acc>=.95&&avg<4?3:acc>=.85?2:pass?1:0;
+  if(pass){save.done[L.id]=Math.max(save.done[L.id]||0,st)}store();
+  $('pbar').style.width='100%';
+  $('stage').innerHTML=`<div class="res"><h2 class="ask">${pass?(L.T?'Test bestanden!':'Lektion geschafft!'):'Fast!'}</h2><div class="stars">${'★'.repeat(st)}<s>${'★'.repeat(3-st)}</s></div>
+  <p>${S.right} von ${N} beim ersten Versuch richtig · ${avg.toFixed(1).replace('.',',')} s pro Note</p>
+  <p>${pass?(st<3?'Für drei Sterne: alles richtig und unter 4 Sekunden pro Note.':'Perfekt.'):`Du brauchst ${L.T?80:70} %. Nochmal in Ruhe, das wird.`}</p>
+  <div class="row">${pass&&S.i+1<NODES.length?`<button class="btn" id="nx">Nächste Lektion</button>`:''}<button class="btn ghost" id="again">Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></div>`;
+  $('fb').innerHTML='';
+  const i=S.i;$('again').onclick=()=>openLesson(i);$('home').onclick=()=>{S=null;renderMap()};if($('nx'))$('nx').onclick=()=>openLesson(i+1);
+}
+
+/* ---------- sound + mic ---------- */
+let ac=null;
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(m){const a=ctx();if(!a)return;const f=440*2**((m-69)/12),t=a.currentTime,g=a.createGain();g.connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+  [[1,'triangle'],[2,'sine']].forEach(([k,ty])=>{const o=a.createOscillator();o.type=ty;o.frequency.value=f*k;const og=a.createGain();og.gain.value=k===1?1:.25;o.connect(og).connect(g);o.start(t);o.stop(t+1.5)})}
+let an=null,buf=null,held=null,stable=0,lastM=null,quiet=0,frame=0;
+$('micBtn').onclick=async()=>{
+  if(window.micOn)return;const a=ctx();
+  try{if(!navigator.mediaDevices||!a)throw 0;
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);
+    window.micOn=true;if(S)S.mic=true;$('micBtn').classList.add('on');$('micTxt').textContent='Mikro hört';$('micMsg').hidden=true;requestAnimationFrame(loop)}
+  catch(e){$('micMsg').hidden=false;$('micMsg').textContent='Kein Mikrofon-Zugriff. Erlaube das Mikrofon für diese Seite in den Browser-Einstellungen, oder tippe die Tasten am Bildschirm.'}};
+function detect(b,sr){
+  const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/n);
+  $('micBtn').style.setProperty('--lv',Math.min(1,rms*12).toFixed(2));if(rms<.01)return -1;
+  const maxLag=Math.min(n>>1,Math.floor(sr/72)),minLag=Math.floor(sr/1100),W=n-maxLag,d=new Float32Array(maxLag+2);let run=0;d[0]=1;
+  for(let t=1;t<=maxLag+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}
+  for(let t=minLag;t<maxLag;t++)if(d[t]<.15){while(t+1<maxLag&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],m=d[t],den=a-2*m+c;return sr/(t+(den?(a-c)/(2*den):0))}
+  return -1}
+function loop(){
+  requestAnimationFrame(loop);if(++frame%3)return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);
+  if(f<0){if(++quiet>3){held=null;stable=0;lastM=null}return}quiet=0;
+  const x=69+12*Math.log2(f/440),m=Math.round(x);if(Math.abs(x-m)>.4)return;
+  stable=m===lastM?stable+1:0;lastM=m;
+  if(stable>=2&&m!==held){held=m;if(S&&!$('les').hidden){S.mic=true;const b=document.querySelector(`#kb [data-m="${m}"]`);answerMidi(m,b)}}}
+
+window.claude?.hot?.snapshot?.(()=>({}));
+renderMap();
+}
+</script>
+</body></html>
