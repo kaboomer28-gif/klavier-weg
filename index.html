@@ -93,6 +93,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
     <p>Schritt für Schritt: erst die Tasten, dann Noten lesen, dann beide Hände. Kurze Lektionen, am Kapitelende ein Test.</p>
     <div class="bar"><i id="allbar"></i></div>
     <div class="count" id="allcount"></div>
+    <div class="count" id="streak" style="font-weight:600;color:var(--ink)"></div>
     <div class="next" id="nextbox"></div>
     <p class="tips">Spielen geht übers Mikrofon (in der Lektion auf „Mikro an“ tippen) oder direkt auf der Tastatur am Bildschirm.</p>
     <button class="reset" id="reset">Fortschritt zurücksetzen</button>
@@ -128,21 +129,26 @@ const CH=[
   {n:'C, D, E',k:'find',p:'C D E',kb:'C3 H4',i:'D liegt genau zwischen den zwei schwarzen Tasten, E direkt rechts davon.'},
   {n:'F, G, A, H',k:'find',p:'F G A H',kb:'C3 H4',i:'F ist die weiße Taste links von der Dreiergruppe. Danach kommen G, A und H. Im Deutschen heißt die Taste vor dem C „H“, nicht B.'},
   {n:'Alle sieben',k:'find',p:'C D E F G A H',kb:'C3 H4',i:'Jetzt alle sieben gemischt. Orientier dich immer zuerst an den schwarzen Gruppen.'},
+  {n:'Das Notenalphabet',k:'alpha',p:'C D E F G A H',kb:'C3 H4',i:'Die Töne laufen immer gleich: C D E F G A H, dann wieder C. Wer das vorwärts und rückwärts ohne Nachdenken kann, liest später viel schneller, weil man von einer Note zur nächsten weiterzählt.'},
   {n:'Das mittlere C',k:'find',p:'C3 C4 C5',kb:'C3 H5',i:'Das mittlere C heißt C4 und liegt ungefähr in der Mitte des Klaviers. C3 ist eine Oktave (acht weiße Tasten) tiefer, C5 eine höher.'},
+  {n:'Sitzen und Finger',k:'finger',p:'C4 D4 E4 F4 G4',f:RH,kb:'C3 H4',i:'Setz dich so, dass deine Unterarme ungefähr waagrecht zu den Tasten sind, Schultern locker. Die Hand ist rund, als würdest du einen kleinen Ball halten, und du spielst mit den Fingerspitzen. Finger-Nummern: Daumen 1, Zeigefinger 2, Mittelfinger 3, Ringfinger 4, kleiner Finger 5. Leg den rechten Daumen auf C4 und lass jeden Finger auf seiner Taste liegen.'},
   {n:'Test',k:'find',p:'C D E F G A H C4',kb:'C3 H5',T:1,i:'Alles aus Kapitel 1. Du brauchst 80 % beim ersten Versuch.'}]},
  {t:'Rechte Hand',d:'Violinschlüssel, C bis G',cl:'t',L:[
   {n:'C, D, E lesen',k:'name',p:'C4 D4 E4',i:'Die fünf Linien sind das Notensystem. Je höher die Note steht, desto höher der Ton. C4 sitzt auf einer kleinen Hilfslinie unter dem System, D hängt direkt darunter, E liegt auf der untersten Linie.'},
   {n:'C, D, E spielen',k:'play',p:'C4 D4 E4',f:RH,i:'Rechter Daumen (1) auf C4, Zeigefinger (2) auf D, Mittelfinger (3) auf E. Die Hand bleibt liegen, jeder Finger hat seine Taste.'},
   {n:'F und G lesen',k:'name',p:'C4 D4 E4 F4 G4',i:'F liegt im ersten Zwischenraum, G auf der zweiten Linie. Linie, Zwischenraum, Linie: jeder Schritt ist ein Ton weiter.'},
   {n:'C bis G spielen',k:'play',p:'C4 D4 E4 F4 G4',f:RH,i:'Fünf Finger, fünf Töne: Daumen auf C, kleiner Finger auf G. Schau auf die Note, nicht auf die Hand.'},
+  {n:'Schritt oder Sprung?',k:'step',p:'C4 D4 E4 F4 G4',i:'Du musst nicht jede Note einzeln entziffern. Geht die nächste Note von einer Linie in den Zwischenraum daneben, ist das ein Schritt: die nächste Taste, der nächste Finger. Geht sie von Linie zu Linie (oder Zwischenraum zu Zwischenraum), ist das ein Sprung: eine Taste wird übersprungen.'},
   {n:'Test',k:'mix',p:'C4 D4 E4 F4 G4',f:RH,T:1,i:'Lesen und spielen gemischt. 80 % zum Bestehen.'}]},
  {t:'Linke Hand',d:'Bassschlüssel, C bis G',cl:'b',L:[
+  {n:'Finger links',k:'finger',p:'C3 D3 E3 F3 G3',f:LH,kb:'C3 H4',i:'Die linke Hand hat dieselben Nummern, aber gespiegelt: der kleine Finger (5) liegt auf C3, der Daumen (1) auf G3. Leg die Hand so hin und spiel die Taste unter dem genannten Finger.'},
   {n:'Der Bassschlüssel',k:'name',p:'C3 D3 E3',i:'Der Bassschlüssel ist für tiefe Töne und die linke Hand. Seine zwei Punkte umschließen die F-Linie. C3 liegt im zweiten Zwischenraum von unten, D3 auf der Mittellinie, E3 darüber.'},
   {n:'C, D, E links',k:'play',p:'C3 D3 E3',f:LH,i:'Linke Hand: kleiner Finger (5) auf C3, dann 4 auf D und 3 auf E. Links zählen die Finger andersherum.'},
   {n:'F und G im Bass',k:'name',p:'C3 D3 E3 F3 G3',i:'F3 liegt auf der vierten Linie, genau zwischen den zwei Punkten. G3 sitzt im obersten Zwischenraum.'},
   {n:'C bis G links',k:'play',p:'C3 D3 E3 F3 G3',f:LH,i:'Kleiner Finger auf C3, Daumen auf G3. Die Hand bleibt ruhig liegen.'},
   {n:'Test',k:'mix',p:'C3 D3 E3 F3 G3',f:LH,T:1,i:'Bassschlüssel lesen und spielen. 80 % zum Bestehen.'}]},
  {t:'Beide Hände',d:'Oben rechts, unten links',cl:'tb',L:[
+  {n:'Orientierungsnoten',k:'name',p:'C3 F3 C4 G4 C5',i:'Diese Noten solltest du sofort erkennen und von ihnen aus weiterzählen: das mittlere C (C4) auf der Hilfslinie zwischen den Systemen, G4 auf der Linie, um die sich der Violinschlüssel kringelt, F3 auf der Linie zwischen den zwei Bass-Punkten, und C3 und C5, je eine Oktave vom mittleren C weg.'},
   {n:'Welches System?',k:'name',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',i:'Oben steht der Violinschlüssel für die rechte Hand, unten der Bassschlüssel für die linke. Schau immer zuerst, in welchem System die Note steht.'},
   {n:'Beide spielen',k:'play',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',f:{...LH,...RH},i:'Beide Hände in C-Position: links ab C3, rechts ab dem mittleren C.'},
   {n:'Schneller lesen',k:'play',p:'C3 D3 E3 F3 G3 C4 D4 E4 F4 G4',f:{...LH,...RH},c:14,i:'Gleiche Noten, aber jetzt zählt auch das Tempo. Versuch, schon die nächste Note anzuschauen, während du spielst.'},
@@ -165,9 +171,13 @@ const CH=[
 ];
 const NODES=[];CH.forEach((c,ci)=>c.L.forEach((l,li)=>NODES.push(Object.assign(l,{ci,li,id:ci+'-'+li,col:COLORS[ci],cl:l.cl||c.cl}))));
 
-let save={done:{},w:{}};
-try{const s=JSON.parse(localStorage.getItem('klavierweg1'));if(s&&s.done)save=s}catch(e){}
-const store=()=>{try{localStorage.setItem('klavierweg1',JSON.stringify(save))}catch(e){}};
+let save={done:{},w:{},days:{}};
+try{const s=JSON.parse(localStorage.getItem('klavierweg2'));if(s&&s.done)save=Object.assign(save,s)}catch(e){}
+const store=()=>{try{localStorage.setItem('klavierweg2',JSON.stringify(save))}catch(e){}};
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function streak(){const d=new Date();if(!save.days[dkey(d)])d.setDate(d.getDate()-1);let n=0;while(save.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function revLesson(){const set=new Set();NODES.forEach(n=>{if(save.done[n.id]!=null&&['name','play','mix'].includes(n.k))ps(n.p).forEach(q=>{if(q.oct!=null)set.add(q.label)})});
+  return{n:'Wiederholung',k:'mix',p:[...set].join(' '),cl:'tb',col:'#3b3b45',id:'rev',rev:1,li:0,ci:-1,c:12,i:'Gemischt aus allen Noten, die du schon gelernt hast. Noten, die du oft falsch hattest, kommen öfter dran. Am besten jeden Tag kurz.',n2:set.size}}
 const $=id=>document.getElementById(id);
 const unlocked=i=>i===0||save.done[NODES[i-1].id]!=null;
 const curIdx=()=>{const i=NODES.findIndex(n=>save.done[n.id]==null);return i<0?NODES.length-1:i};
@@ -180,7 +190,10 @@ function renderMap(){
   $('allbar').style.width=(doneN/NODES.length*100)+'%';
   $('allcount').textContent=doneN+' von '+NODES.length+' Lektionen geschafft';
   const nx=NODES[cur];
-  $('nextbox').innerHTML=`<small>Kapitel ${nx.ci+1} · ${CH[nx.ci].t}</small><b>${nx.n}</b><button class="btn" style="--c:${nx.col}" data-go="${cur}">${doneN?'Weiter lernen':'Los geht’s'}</button>`;
+  const rv=revLesson();
+  $('nextbox').innerHTML=`<small>Kapitel ${nx.ci+1} · ${CH[nx.ci].t}</small><b>${nx.n}</b><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" style="--c:${nx.col}" data-go="${cur}">${doneN?'Weiter lernen':'Los geht’s'}</button>${rv.n2>=5?'<button class="btn ghost" data-rev>Wiederholen</button>':''}</div>`;
+  const sk=streak(),td=save.days[dkey(new Date())]||0;
+  $('streak').textContent=sk?`${sk} ${sk>1?'Tage':'Tag'} in Folge geübt · heute ${td} ${td===1?'Lektion':'Lektionen'}`:'Lieber jeden Tag 10 Minuten als einmal pro Woche eine Stunde.';
   let k=0;
   $('path').innerHTML=CH.map((c,ci)=>{
     const ns=NODES.filter(n=>n.ci===ci),dn=ns.filter(n=>save.done[n.id]!=null).length;
@@ -188,9 +201,9 @@ function renderMap(){
       ns.map(n=>{const i=NODES.indexOf(n),st=save.done[n.id],lk=!unlocked(i);const o=OFF[k++%8];
         return `<button class="node${n.T?' test':''}${lk?' lock':''}${i===cur?' cur':''}" style="--c:${n.col};--o:${o}px" data-go="${i}" ${lk?'aria-disabled="true"':''}>${n.T?'Test':(n.li+1)}${st!=null?`<span class="st">${'★'.repeat(st)}</span>`:''}<span class="nm">${n.T&&n.n==='Test'?'Kapiteltest':n.n}</span></button>`}).join('')+'</div>'}).join('');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;if(unlocked(i))openLesson(i)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-rev]'))return openLesson(-1,revLesson());const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;if(unlocked(i))openLesson(i)});
 let resetArm=0;
-$('reset').onclick=()=>{if(Date.now()-resetArm<4000){save={done:{},w:{}};store();renderMap();$('reset').textContent='Fortschritt zurücksetzen'}else{resetArm=Date.now();$('reset').textContent='Nochmal tippen zum Bestätigen'}};
+$('reset').onclick=()=>{if(Date.now()-resetArm<4000){save={done:{},w:{},days:{}};store();renderMap();$('reset').textContent='Fortschritt zurücksetzen'}else{resetArm=Date.now();$('reset').textContent='Nochmal tippen zum Bestätigen'}};
 
 /* ---------- lesson ---------- */
 let S=null;
@@ -199,10 +212,19 @@ function pick(L,prev){
   const pool=ps(L.p),key=L.id;save.w[key]=save.w[key]||{};const W=save.w[key];
   let c=pool.filter(n=>!prev||n.label!==prev.label);if(!c.length)c=pool;let tot=0;c.forEach(n=>tot+=W[n.label]||1);
   let r=Math.random()*tot;for(const n of c){r-=W[n.label]||1;if(r<=0)return n}return c[c.length-1]}
-function openLesson(i){
-  const L=NODES[i];const cnt=L.c||(L.T?15:(L.k==='find'&&L.p.length<3?6:10));
+const ORD='C D E F G A H'.split(' ');
+function openLesson(i,Lx){
+  const L=Lx||NODES[i];const cnt=L.c||(L.T?15:(L.k==='find'&&L.p.length<3?6:10));
   const items=[];let prev=null;for(let j=0;j<cnt;j++){const n=pick(L,prev);prev=n;
-    const kind=L.k==='mix'?(Math.random()<.5?'name':'play'):L.k;items.push({n,kind,missed:false})}
+    let kind=L.k==='mix'?(Math.random()<.5?'name':'play'):L.k;if(kind==='name'&&n.acc)kind='play';
+    const it={n,kind,missed:false};
+    if(kind==='alpha'){const k=ORD.indexOf(n.name),aft=Math.random()<.6;it.n=P(ORD[(k+(aft?1:6))%7]);it.q=`Welcher Ton kommt ${aft?'nach':'vor'} ${n.name}?`}
+    if(kind==='finger')it.fn=L.f[n.label];
+    if(kind==='step'){const pool=ps(L.p).sort((a,b)=>a.d-b.d),lo=pool[0].d,hi=pool[pool.length-1].d;
+      const os=[0,1,1,-1,-1,2,2,-2,-2].filter(o=>n.d+o>=lo&&n.d+o<=hi),o=os[Math.floor(Math.random()*os.length)];
+      it.a=n;it.n=pool.find(q=>q.d===n.d+o);it.ans=o===0?'Gleich':Math.abs(o)===1?'Schritt':'Sprung';
+      it.msg=`Von ${n.name} nach ${it.n.name} ist ${o===0?'der gleiche Ton':o>0?(Math.abs(o)===1?'ein Schritt nach oben':'ein Sprung nach oben'):(Math.abs(o)===1?'ein Schritt nach unten':'ein Sprung nach unten')}.`}
+    items.push(it)}
   S={i,L,items,pos:-1,right:0,times:[],lock:false,ghost:null};
   $('map').hidden=true;$('les').hidden=false;document.documentElement.scrollTop=0;
   $('les').style.setProperty('--c',L.col);showIntro();
@@ -244,13 +266,14 @@ function staff(L,notes,o={}){
 function showIntro(){
   const L=S.L,pool=ps(L.p);$('pbar').style.width='0%';
   let pic='';
-  if(L.k==='find'){const names=new Set();const[lo,hi]=kbRange(L);
+  if(L.k==='finger'){const names=new Set(pool.map(n=>n.midi));pic=keyboard(L,{fingers:L.f,names})+`<p class="fing">1 = Daumen, 2 = Zeigefinger, 3 = Mittelfinger, 4 = Ringfinger, 5 = kleiner Finger.</p>`}
+  else if(L.k==='find'||L.k==='alpha'){const names=new Set();const[lo,hi]=kbRange(L);
     for(let m=lo;m<=hi;m++)if(pool.some(n=>n.oct==null?n.pc===m%12:n.midi===m))names.add(m);
     pic=keyboard(L,{names})}
   else{const xs=pool.length,step=Math.min(70,500/xs);
     pic=`<div class="card">${staff(L,pool.map((n,j)=>({n,x:120+step*j+step/2,label:n.name})))}</div>`;
     if(L.k!=='name'&&L.f){const names=new Set(pool.map(n=>n.midi));pic+=keyboard(L,{fingers:L.f,names});pic+=`<p class="fing">Die blauen Zahlen sind deine Finger: 1 = Daumen, 5 = kleiner Finger.</p>`}}
-  $('stage').innerHTML=`<div class="intro"><h2 class="ask">${L.T?'Kapiteltest':'Lektion '+(L.li+1)}: ${L.n}</h2><p>${L.i}</p>${pic}</div>`;
+  $('stage').innerHTML=`<div class="intro"><h2 class="ask">${L.rev?'Wiederholung':(L.T?'Kapiteltest':'Lektion '+(L.li+1)+': '+L.n)}</h2><p>${L.i}</p>${pic}</div>`;
   $('fb').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="btn" id="go">${L.T?'Test starten':'Los'}</button></div>`;
   $('go').onclick=nextItem;bindKeys(true);
 }
@@ -263,8 +286,16 @@ function drawItem(hint){
   const L=S.L,it=S.items[S.pos],n=it.n;let h='';
   if(it.kind==='find'){
     h=`<h2 class="ask">Finde ${n.oct==null?'ein':'das'} ${n.label}</h2><p class="sub">${window.micOn?'Spiel es am Klavier oder tippe die Taste.':'Tippe die Taste oder schalte das Mikro an.'}</p><div class="card big">${n.label}</div>`+keyboard(L,{})}
+  else if(it.kind==='finger'){
+    const rh=n.midi>=60;
+    h=`<h2 class="ask">${rh?'Rechte':'Linke'} Hand, Finger ${it.fn}</h2><p class="sub">${rh?'Daumen auf C4':'Kleiner Finger auf C3'}. Spiel die Taste unter diesem Finger, ohne die Hand zu verschieben.</p><div class="card big">${it.fn}</div>`+keyboard(L,{cLabels:true})}
+  else if(it.kind==='alpha'){
+    h=`<h2 class="ask">${it.q}</h2><p class="sub">C D E F G A H, dann wieder C.</p><div class="card big">${it.done?n.name:'?'}</div><div class="letters">${ORD.map(l=>`<button data-l="${l}" class="${hint&&l===n.name?'okk':''}">${l}</button>`).join('')}</div>`}
+  else if(it.kind==='step'){
+    const c=it.done?'var(--ok)':'currentColor';
+    h=`<h2 class="ask">Schritt oder Sprung?</h2><p class="sub">Schau nur, wie weit die zweite Note von der ersten weg ist.</p><div class="card">${staff(L,[{n:it.a,x:240,color:c,label:it.done?it.a.name:''},{n,x:400,color:c,label:it.done?n.name:''}])}</div><div class="letters">${['Gleich','Schritt','Sprung'].map(l=>`<button data-l="${l}" class="${hint&&l===it.ans?'okk':''}">${l}</button>`).join('')}</div>`}
   else if(it.kind==='name'){
-    const lets=[...new Set(ps(L.p).map(q=>q.name))].sort((a,b)=>PC[a]-PC[b]);
+    const lets=[...new Set(ps(L.p).filter(q=>!q.acc).map(q=>q.name))].sort((a,b)=>PC[a]-PC[b]);
     const notes=[{n,x:320,color:it.done?'var(--ok)':'currentColor',label:it.done?n.name:''}];
     h=`<h2 class="ask">Welche Note ist das?</h2><p class="sub">Tippe den Namen.</p><div class="card">${staff(L,notes)}</div><div class="letters">${lets.map(l=>`<button data-l="${l}" class="${hint&&l===n.name?'okk':''}">${l}</button>`).join('')}</div>`}
   else{
@@ -273,7 +304,7 @@ function drawItem(hint){
     if(S.ghost)notes.push({n:S.ghost,x:262,color:'var(--bad)',op:.85,label:S.ghost.name});
     h=`<h2 class="ask">Spiel diese Note</h2><p class="sub">${window.micOn?'Spiel am Klavier oder tippe die Taste.':'Tippe die Taste oder schalte das Mikro an.'} Die blassen Noten kommen als Nächstes.</p><div class="card">${staff(L,notes,{cursor:200})}</div>`+keyboard(L,{fingers:L.f,cLabels:true})}
   $('stage').innerHTML=h;
-  if(hint&&it.kind!=='name'){const k=document.querySelector(`#kb [data-m="${n.midi??''}"]`);
+  if(hint&&['find','play','finger'].includes(it.kind)){const k=document.querySelector(`#kb [data-m="${n.midi??''}"]`);
     if(k)k.classList.add('tg');else if(n.oct==null)document.querySelectorAll('#kb [data-m]').forEach(b=>{if(+b.dataset.m%12===n.pc)b.classList.add('tg')})}
   $('stage').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>answerName(b.dataset.l));
   bindKeys(false);
@@ -286,15 +317,16 @@ function correct(){
   const it=S.items[S.pos];if(!it.missed)S.right++;S.times.push(performance.now()-S.t0);
   const W=save.w[S.L.id];W[it.n.label]=Math.max(.5,(W[it.n.label]||1)*(it.missed?1:.8));
   it.done=true;S.lock=true;S.ghost=null;drawItem();
-  feedback(true,['Richtig!','Super!','Genau!','Sehr gut!'][S.pos%4]+` Das ist ${it.n.oct==null?'ein ':''}${it.n.label}.`);
-  setTimeout(nextItem,750)}
+  feedback(true,['Richtig!','Super!','Genau!','Sehr gut!'][S.pos%4]+' '+(it.msg||`Das ist ${it.n.oct==null?'ein ':''}${it.n.label}.`));
+  const me=S;S.tm=setTimeout(()=>{if(S===me)nextItem()},750)}
 function wrong(txt){
   const it=S.items[S.pos];if(!it.missed){it.missed=true;const W=save.w[S.L.id];W[it.n.label]=(W[it.n.label]||1)+2}
   drawItem(true);feedback(false,txt)}
-function answerName(l){if(!S||S.lock||S.pos<0)return;const n=S.items[S.pos].n;
+function answerName(l){if(!S||S.lock||S.pos<0)return;const it=S.items[S.pos],n=it.n;
+  if(it.kind==='step'){if(l===it.ans)correct();else wrong(`Nicht ganz. ${it.msg} Schritt = nächste Taste, Sprung = eine Taste dazwischen.`);return}
   if(l===n.name)correct();else wrong(`Das ist kein ${l}. Es ist ein ${n.name}: tippe ${n.name}.`)}
 function answerMidi(m,btn){
-  if(!S||S.lock||S.pos<0||S.pos>=S.items.length)return;const it=S.items[S.pos];if(it.kind==='name')return;
+  if(!S||S.lock||S.pos<0||S.pos>=S.items.length)return;const it=S.items[S.pos];if(!['find','play','finger'].includes(it.kind))return;
   const n=it.n,ok=n.oct==null?m%12===n.pc:m===n.midi;
   if(btn){btn.classList.add(ok?'hitok':'hitbad');setTimeout(()=>btn.classList.remove('hitok','hitbad'),300)}
   if(ok)return correct();
@@ -305,14 +337,14 @@ function answerMidi(m,btn){
 function showResult(){
   const L=S.L,N=S.items.length,acc=S.right/N,avg=S.times.reduce((a,b)=>a+b,0)/N/1000;
   const pass=acc>=(L.T?.8:.7);let st=acc>=.95&&avg<4?3:acc>=.85?2:pass?1:0;
-  if(pass){save.done[L.id]=Math.max(save.done[L.id]||0,st)}store();
+  if(pass&&!L.rev){save.done[L.id]=Math.max(save.done[L.id]||0,st)}const dk=dkey(new Date());save.days[dk]=(save.days[dk]||0)+1;store();
   $('pbar').style.width='100%';
   $('stage').innerHTML=`<div class="res"><h2 class="ask">${pass?(L.T?'Test bestanden!':'Lektion geschafft!'):'Fast!'}</h2><div class="stars">${'★'.repeat(st)}<s>${'★'.repeat(3-st)}</s></div>
   <p>${S.right} von ${N} beim ersten Versuch richtig · ${avg.toFixed(1).replace('.',',')} s pro Note</p>
   <p>${pass?(st<3?'Für drei Sterne: alles richtig und unter 4 Sekunden pro Note.':'Perfekt.'):`Du brauchst ${L.T?80:70} %. Nochmal in Ruhe, das wird.`}</p>
-  <div class="row">${pass&&S.i+1<NODES.length?`<button class="btn" id="nx">Nächste Lektion</button>`:''}<button class="btn ghost" id="again">Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></div>`;
+  <div class="row">${pass&&!L.rev&&S.i+1<NODES.length?`<button class="btn" id="nx">Nächste Lektion</button>`:''}<button class="btn ghost" id="again">Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></div>`;
   $('fb').innerHTML='';
-  const i=S.i;$('again').onclick=()=>openLesson(i);$('home').onclick=()=>{S=null;renderMap()};if($('nx'))$('nx').onclick=()=>openLesson(i+1);
+  const i=S.i,LL=L;$('again').onclick=()=>openLesson(i,LL.rev?revLesson():null);$('home').onclick=()=>{S=null;renderMap()};if($('nx'))$('nx').onclick=()=>openLesson(i+1);
 }
 
 /* ---------- sound + mic ---------- */
