@@ -38,7 +38,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
 .path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0 40px}
 .node{position:relative;width:78px;height:78px;border-radius:50%;border:0;background:var(--c);color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000);transform:translateX(var(--o))}
 .node.test{border-radius:24px;width:92px}
-.node.lock{background:var(--lock);color:var(--mute);box-shadow:0 6px 0 var(--line);cursor:default}
+.node.lock{background:var(--lock);color:var(--mute);box-shadow:0 6px 0 var(--line)}
 .node.cur{outline:5px solid color-mix(in srgb,var(--c) 35%,transparent);outline-offset:5px}
 .node.cur::after{content:"Start";position:absolute;left:50%;top:-38px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:4px 10px;border-radius:8px;white-space:nowrap}
 .node .st{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:14px;color:#e8a400;letter-spacing:1px;white-space:nowrap}
@@ -53,6 +53,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
 .mic{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:0 12px;height:44px;font-weight:600;font-size:14px;white-space:nowrap}
 .mic .dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .mic.on .dot{background:var(--ok);box-shadow:0 0 0 calc(var(--lv,0)*10px) color-mix(in srgb,var(--ok) 30%,transparent)}
+.sens{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin:10px 0 0;flex-wrap:wrap}.sens input{flex:1;min-width:140px;max-width:320px;accent-color:var(--c,var(--hi))}
 .micmsg{font-size:14px;color:var(--mute);margin:8px 0 0}
 .ask{font-size:clamp(24px,3.4vw,32px);margin:22px 0 4px}
 .sub{color:var(--mute);margin:0 0 14px}
@@ -95,6 +96,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
     <div class="count" id="allcount"></div>
     <div class="count" id="streak" style="font-weight:600;color:var(--ink)"></div>
     <div class="next" id="nextbox"></div>
+    <p class="tips">Du kannst jede Lektion direkt antippen. Ist dir ein Kapitel zu leicht, mach gleich den Kapiteltest: bestanden zählt das ganze Kapitel als geschafft.</p>
     <p class="tips">Spielen geht übers Mikrofon (in der Lektion auf „Mikro an“ tippen) oder direkt auf der Tastatur am Bildschirm.</p>
     <button class="reset" id="reset">Fortschritt zurücksetzen</button>
   </div>
@@ -108,6 +110,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
     <button class="mic" id="micBtn"><span class="dot"></span><span id="micTxt">Mikro an</span></button>
   </div>
   <p class="micmsg" id="micMsg" hidden></p>
+  <label class="sens" id="sensRow" hidden>Mikro-Empfindlichkeit <input type="range" id="sens" min="1" max="10" step="1"><span id="sensV"></span></label>
   <div id="stage"></div>
   <div class="fb" id="fb"></div>
 </div></section>
@@ -179,7 +182,7 @@ function streak(){const d=new Date();if(!save.days[dkey(d)])d.setDate(d.getDate(
 function revLesson(){const set=new Set();NODES.forEach(n=>{if(save.done[n.id]!=null&&['name','play','mix'].includes(n.k))ps(n.p).forEach(q=>{if(q.oct!=null)set.add(q.label)})});
   return{n:'Wiederholung',k:'mix',p:[...set].join(' '),cl:'tb',col:'#3b3b45',id:'rev',rev:1,li:0,ci:-1,c:12,i:'Gemischt aus allen Noten, die du schon gelernt hast. Noten, die du oft falsch hattest, kommen öfter dran. Am besten jeden Tag kurz.',n2:set.size}}
 const $=id=>document.getElementById(id);
-const unlocked=i=>i===0||save.done[NODES[i-1].id]!=null;
+const unlocked=i=>true;
 const curIdx=()=>{const i=NODES.findIndex(n=>save.done[n.id]==null);return i<0?NODES.length-1:i};
 
 /* ---------- map ---------- */
@@ -198,8 +201,8 @@ function renderMap(){
   $('path').innerHTML=CH.map((c,ci)=>{
     const ns=NODES.filter(n=>n.ci===ci),dn=ns.filter(n=>save.done[n.id]!=null).length;
     return `<div class="ch" style="--c:${COLORS[ci]}"><div><h2>Kapitel ${ci+1}: ${c.t}</h2><p>${c.d}</p></div><span>${dn}/${ns.length}</span></div><div class="path">`+
-      ns.map(n=>{const i=NODES.indexOf(n),st=save.done[n.id],lk=!unlocked(i);const o=OFF[k++%8];
-        return `<button class="node${n.T?' test':''}${lk?' lock':''}${i===cur?' cur':''}" style="--c:${n.col};--o:${o}px" data-go="${i}" ${lk?'aria-disabled="true"':''}>${n.T?'Test':(n.li+1)}${st!=null?`<span class="st">${'★'.repeat(st)}</span>`:''}<span class="nm">${n.T&&n.n==='Test'?'Kapiteltest':n.n}</span></button>`}).join('')+'</div>'}).join('');
+      ns.map(n=>{const i=NODES.indexOf(n),st=save.done[n.id],lk=st==null&&i!==cur;const o=OFF[k++%8];
+        return `<button class="node${n.T?' test':''}${lk?' lock':''}${i===cur?' cur':''}" style="--c:${n.col};--o:${o}px" data-go="${i}">${n.T?'Test':(n.li+1)}${st!=null?`<span class="st">${'★'.repeat(st)}</span>`:''}<span class="nm">${n.T&&n.n==='Test'?'Kapiteltest':n.n}</span></button>`}).join('')+'</div>'}).join('');
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-rev]'))return openLesson(-1,revLesson());const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;if(unlocked(i))openLesson(i)});
 let resetArm=0;
@@ -214,7 +217,7 @@ function pick(L,prev){
   let r=Math.random()*tot;for(const n of c){r-=W[n.label]||1;if(r<=0)return n}return c[c.length-1]}
 const ORD='C D E F G A H'.split(' ');
 function openLesson(i,Lx){
-  const L=Lx||NODES[i];const cnt=L.c||(L.T?15:(L.k==='find'&&L.p.length<3?6:10));
+  const L=Lx||NODES[i];const cnt=L.c||(L.T?12:(L.k==='find'&&L.p.length<3?5:8));
   const items=[];let prev=null;for(let j=0;j<cnt;j++){const n=pick(L,prev);prev=n;
     let kind=L.k==='mix'?(Math.random()<.5?'name':'play'):L.k;if(kind==='name'&&n.acc)kind='play';
     const it={n,kind,missed:false};
@@ -318,7 +321,7 @@ function correct(){
   const W=save.w[S.L.id];W[it.n.label]=Math.max(.5,(W[it.n.label]||1)*(it.missed?1:.8));
   it.done=true;S.lock=true;S.ghost=null;drawItem();
   feedback(true,['Richtig!','Super!','Genau!','Sehr gut!'][S.pos%4]+' '+(it.msg||`Das ist ${it.n.oct==null?'ein ':''}${it.n.label}.`));
-  const me=S;S.tm=setTimeout(()=>{if(S===me)nextItem()},750)}
+  const me=S;S.tm=setTimeout(()=>{if(S===me)nextItem()},480)}
 function wrong(txt){
   const it=S.items[S.pos];if(!it.missed){it.missed=true;const W=save.w[S.L.id];W[it.n.label]=(W[it.n.label]||1)+2}
   drawItem(true);feedback(false,txt)}
@@ -337,12 +340,12 @@ function answerMidi(m,btn){
 function showResult(){
   const L=S.L,N=S.items.length,acc=S.right/N,avg=S.times.reduce((a,b)=>a+b,0)/N/1000;
   const pass=acc>=(L.T?.8:.7);let st=acc>=.95&&avg<4?3:acc>=.85?2:pass?1:0;
-  if(pass&&!L.rev){save.done[L.id]=Math.max(save.done[L.id]||0,st)}const dk=dkey(new Date());save.days[dk]=(save.days[dk]||0)+1;store();
+  let skipped=0;if(pass&&!L.rev){save.done[L.id]=Math.max(save.done[L.id]||0,st);if(L.T)NODES.forEach(n=>{if(n.ci===L.ci&&save.done[n.id]==null){save.done[n.id]=1;skipped++}})}const dk=dkey(new Date());save.days[dk]=(save.days[dk]||0)+1;store();
   $('pbar').style.width='100%';
   $('stage').innerHTML=`<div class="res"><h2 class="ask">${pass?(L.T?'Test bestanden!':'Lektion geschafft!'):'Fast!'}</h2><div class="stars">${'★'.repeat(st)}<s>${'★'.repeat(3-st)}</s></div>
   <p>${S.right} von ${N} beim ersten Versuch richtig · ${avg.toFixed(1).replace('.',',')} s pro Note</p>
-  <p>${pass?(st<3?'Für drei Sterne: alles richtig und unter 4 Sekunden pro Note.':'Perfekt.'):`Du brauchst ${L.T?80:70} %. Nochmal in Ruhe, das wird.`}</p>
-  <div class="row">${pass&&!L.rev&&S.i+1<NODES.length?`<button class="btn" id="nx">Nächste Lektion</button>`:''}<button class="btn ghost" id="again">Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></div>`;
+  ${skipped?`<p>Kapitel ${L.ci+1} komplett abgehakt (${skipped} Lektionen übersprungen).</p>`:''}<p>${pass?(st<3?'Für drei Sterne: alles richtig und unter 4 Sekunden pro Note.':'Perfekt.'):`Du brauchst ${L.T?80:70} %. Nochmal in Ruhe, das wird.`}</p>
+  <div class="row">${pass&&!L.rev&&S.i+1<NODES.length?`<button class="btn" id="nx">${L.T?'Nächstes Kapitel':'Nächste Lektion'}</button>`:''}<button class="btn ghost" id="again">Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></div>`;
   $('fb').innerHTML='';
   const i=S.i,LL=L;$('again').onclick=()=>openLesson(i,LL.rev?revLesson():null);$('home').onclick=()=>{S=null;renderMap()};if($('nx'))$('nx').onclick=()=>openLesson(i+1);
 }
@@ -353,23 +356,31 @@ function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if
 function tone(m){const a=ctx();if(!a)return;const f=440*2**((m-69)/12),t=a.currentTime,g=a.createGain();g.connect(a.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
   [[1,'triangle'],[2,'sine']].forEach(([k,ty])=>{const o=a.createOscillator();o.type=ty;o.frequency.value=f*k;const og=a.createGain();og.gain.value=k===1?1:.25;o.connect(og).connect(g);o.start(t);o.stop(t+1.5)})}
-let an=null,buf=null,held=null,stable=0,lastM=null,quiet=0,frame=0;
+let an=null,buf=null,held=null,stable=0,lastM=null,quiet=0,frame=0,gain=null,floor=.01,prevRms=0;
+const sensEl=$('sens');sensEl.value=save.sens||7;$('sensV').textContent=sensEl.value;
+const gainFor=v=>1.6**(v-3);
+sensEl.oninput=()=>{save.sens=+sensEl.value;$('sensV').textContent=sensEl.value;if(gain)gain.gain.value=gainFor(save.sens);store()};
 $('micBtn').onclick=async()=>{
   if(window.micOn)return;const a=ctx();
   try{if(!navigator.mediaDevices||!a)throw 0;
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);
+    const src=a.createMediaStreamSource(st);an=a.createAnalyser();an.fftSize=4096;
+    const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=60;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+    gain=a.createGain();gain.gain.value=gainFor(+sensEl.value);src.connect(hp).connect(lp).connect(gain).connect(an);buf=new Float32Array(an.fftSize);$('sensRow').hidden=false;
     window.micOn=true;if(S)S.mic=true;$('micBtn').classList.add('on');$('micTxt').textContent='Mikro hört';$('micMsg').hidden=true;requestAnimationFrame(loop)}
   catch(e){$('micMsg').hidden=false;$('micMsg').textContent='Kein Mikrofon-Zugriff. Erlaube das Mikrofon für diese Seite in den Browser-Einstellungen, oder tippe die Tasten am Bildschirm.'}};
 function detect(b,sr){
   const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/n);
-  $('micBtn').style.setProperty('--lv',Math.min(1,rms*12).toFixed(2));if(rms<.01)return -1;
+  $('micBtn').style.setProperty('--lv',Math.min(1,rms*12).toFixed(2));
+  if(rms<floor)floor=rms;else floor+=(rms-floor)*.003;
+  if(rms>prevRms*1.8&&rms>.003)held=null; prevRms=prevRms*.7+rms*.3;
+  if(rms<Math.max(.0015,floor*2.2))return -1;
   const maxLag=Math.min(n>>1,Math.floor(sr/72)),minLag=Math.floor(sr/1100),W=n-maxLag,d=new Float32Array(maxLag+2);let run=0;d[0]=1;
   for(let t=1;t<=maxLag+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}
-  for(let t=minLag;t<maxLag;t++)if(d[t]<.15){while(t+1<maxLag&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],m=d[t],den=a-2*m+c;return sr/(t+(den?(a-c)/(2*den):0))}
+  for(let t=minLag;t<maxLag;t++)if(d[t]<.2){while(t+1<maxLag&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],m=d[t],den=a-2*m+c;return sr/(t+(den?(a-c)/(2*den):0))}
   return -1}
 function loop(){
-  requestAnimationFrame(loop);if(++frame%3)return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);
+  requestAnimationFrame(loop);if(++frame%2)return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);
   if(f<0){if(++quiet>3){held=null;stable=0;lastM=null}return}quiet=0;
   const x=69+12*Math.log2(f/440),m=Math.round(x);if(Math.abs(x-m)>.4)return;
   stable=m===lastM?stable+1:0;lastM=m;
